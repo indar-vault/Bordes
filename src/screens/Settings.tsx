@@ -42,6 +42,12 @@ export function Settings() {
     }
   }
 
+  // A4: aviso si la copia no existe o es de hace más de 14 días.
+  const daysSince = settings?.lastBackupAt
+    ? Math.floor((Date.now() - Date.parse(settings.lastBackupAt)) / 86400000)
+    : 0;
+  const backupStale = !settings?.lastBackupAt || daysSince > 14;
+
   return (
     <section class="screen">
       <h1>Configuración</h1>
@@ -81,10 +87,15 @@ export function Settings() {
           <input type="file" accept="application/json" onChange={(e) => e.target.files && importJson(e.target.files[0])} />
         </label>
       </div>
-      {settings?.lastBackupAt ? (
+      {settings?.lastBackupAt && (
         <p class="hint">Última copia exportada: {settings.lastBackupAt.slice(0, 10)}.</p>
-      ) : (
-        <p class="hint">Todavía no has exportado ninguna copia de seguridad.</p>
+      )}
+      {backupStale && (
+        <p class="backup-reminder">
+          {settings?.lastBackupAt
+            ? `La última copia de seguridad es de hace ${daysSince} días: exporta otra para no perder datos.`
+            : "Todavía no has exportado ninguna copia de seguridad. Exporta una de vez en cuando: los datos solo viven en este navegador."}
+        </p>
       )}
 
       {msg && <p class="msg">{msg}</p>}

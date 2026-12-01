@@ -526,9 +526,9 @@ async function main() {
 
   // 9. A4: recordatorio de copia y exportación real (desde Configuración)
   await page.goto(URL, { waitUntil: "networkidle0" });
-  await page.waitForFunction(() => document.querySelector(".backup-reminder"), { timeout: 8000 });
-  check("Si no hay copia todavía, se avisa de ello", (await text(page)).includes("Todavía no has exportado ninguna copia"));
   await clickByText(page, "Configuración");
+  await page.waitForFunction(() => document.querySelector(".backup-reminder"), { timeout: 8000 });
+  check("Si no hay copia todavía, se avisa de ello en Configuración", (await text(page)).includes("Todavía no has exportado ninguna copia"));
   await clickByText(page, "Exportar copia (JSON)");
   let backupJson = "";
   for (let i = 0; i < 40 && !backupJson; i++) {
@@ -538,7 +538,6 @@ async function main() {
   }
   check("La copia exportada es schemaVersion 2 y trae los datos", backupJson.includes('"schemaVersion": 2') && backupJson.includes("Olivia Rodrigo"));
   check("Configuración confirma la copia recién exportada", await page.waitForFunction(() => document.body.innerText.includes("Última copia exportada"), { timeout: 8000 }).then(() => true));
-  await clickByText(page, "Inicio");
   check("Tras exportar, el recordatorio desaparece", await page.waitForFunction(() => !document.querySelector(".backup-reminder"), { timeout: 8000 }).then(() => true));
 
   // 10. Offline: el service worker debe servir la app sin red
